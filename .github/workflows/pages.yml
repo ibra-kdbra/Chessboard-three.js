@@ -15,13 +15,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  # Build and deploy are separate jobs, so the deploy starts only once the
+  # artifact is fully registered. In a single job, deploy-pages could look for
+  # it a moment too early and fail with "No artifacts named github-pages were
+  # found".
+  build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/configure-pages@v5
       # The site needs no build: it is served exactly as it sits in the repo,
       # ES modules and import map included. What it does need is for the parts
@@ -30,8 +31,16 @@ jobs:
       # visitor loads has ever pointed at them.
       - name: Leave the build inputs behind
         run: rm -rf blend tests tools
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: .
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
