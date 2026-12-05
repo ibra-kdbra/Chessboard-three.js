@@ -1,7 +1,9 @@
 # Third-party notices
 
 This repository distributes several third-party components. They keep their own
-licences, which are **not** the project's MIT licence.
+licences, which are **not** the project's MIT licence. The project's own code is MIT licensed
+(see [`LICENSE`](LICENSE)); most importantly, the bundled Stockfish engine is
+GPL-3.0.
 
 ## Chess engines
 
